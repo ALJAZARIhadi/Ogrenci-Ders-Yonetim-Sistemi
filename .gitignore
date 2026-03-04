@@ -1,0 +1,18 @@
+# Visual Studio ملفات مؤقتة لـ
+.vs/
+[Bb]in/
+[Ob]j/
+*.user
+*.suo
+*.shellbuffer
+
+# VS Code ملفات
+.vscode/
+.history/
+
+# .NET ملفات النظام
+*.deps.json
+*.runtimeconfig.json
+*.dll
+*.pdb
+*.exe
