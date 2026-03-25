@@ -1,11 +1,19 @@
+using System.Collections.Generic;
 using EDUTRACK.Models;
 
-public static class DataStorage
+namespace EDUTRACK.Data
 {
-    // الشرط 3.2: استخدام List للقوائم الديناميكية
-    public static List<Student> Students = new List<Student>();
-    public static List<EducationModule> Modules = new List<EducationModule>();
+    public static class DataStorage
+    {
+        public static string[] PerformanceLevels = new string[] { "Zayıf", "Orta", "İyi", "Mükemmel" };
 
-    // الشرط 3.3: استخدام Dictionary للربط السريع (ID الطالب -> بيانات أدائه)
-    public static Dictionary<int, Performance> PerformanceRecords = new Dictionary<int, Performance>();
+        
+        public static List<Student> Students = new List<Student>(); 
+        public static List<CourseModule> Modules = new List<CourseModule>(); 
+
+        
+        public static List<Enrollment> Enrollments = new List<Enrollment>();
+
+        public static Dictionary<int, Performance> Performances = new Dictionary<int, Performance>();
+    }
 }

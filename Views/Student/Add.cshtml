@@ -1,0 +1,92 @@
+﻿@{
+    ViewData["Title"] = "Yeni Öğrenci Ekle";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white p-3">
+                    <h4 class="mb-0"><i class="bi bi-person-plus-fill me-2"></i>Yeni Öğrenci Kaydı</h4>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted mb-4">Lütfen öğrencinin temel bilgilerini eksiksiz giriniz.</p>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Ad Soyad</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                            <input id="name" class="form-control" placeholder="Örn: Haktan Ağaçe" />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Bölüm</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-mortboard"></i></span>
+                            <input id="department" class="form-control" placeholder="Örn: Yazılım Mühendisliği" />
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-lg shadow-sm" onclick="addStudent()">
+                            <i class="bi bi-check-circle me-2"></i>Kaydı Tamamla
+                        </button>
+                        <a asp-action="Index" class="btn btn-link text-secondary text-decoration-none">
+                            İptal ve Listeye Dön
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function addStudent() {
+            const fullName = document.getElementById("name").value;
+            const department = document.getElementById("department").value;
+
+            
+            if (!fullName || !department) {
+                Swal.fire({
+                    title: 'Hata!',
+                    text: 'Lütfen tüm alanları doldurun.',
+                    icon: 'warning',
+                    confirmButtonColor: '#0f172a'
+                });
+                return;
+            }
+
+           
+            fetch('/Student/Add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fullName: fullName,
+                    department: department,
+                    isActive: true
+                })
+            })
+            .then(res => {
+                if(res.ok) {
+                    Swal.fire({
+                        title: 'Başarılı!',
+                        text: 'Öğrenci sisteme başarıyla kaydedildi.',
+                        icon: 'success',
+                        timer: 2000,
+                        showConfirmButton: false
+                    }).then(() => {
+                        window.location.href = "/Student";
+                    });
+                } else {
+                    throw new Error("Sunucu hatası");
+                }
+            })
+            .catch(() => {
+                Swal.fire('Hata', 'Bir sorun oluştu!', 'error');
+            });
+        }
+    </script>
+}

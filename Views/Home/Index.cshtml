@@ -1,8 +1,118 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold text-dark">Genel Bakış</h2>
+            <p class="text-muted">Öğrenci gelişim ve sistem istatistiklerini buradan takip edebilirsiniz.</p>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card p-4 text-center border-0 shadow-sm" style="background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%); color: white;">
+                <div class="display-5 mb-2"><i class="bi bi-people"></i></div>
+                <h4 class="fw-normal">Toplam Öğrenci</h4>
+                <h2 id="studentCount" class="display-6 fw-bold">0</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-4 text-center border-0 shadow-sm" style="background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); color: white;">
+                <div class="display-5 mb-2"><i class="bi bi-book"></i></div>
+                <h4 class="fw-normal">Aktif Modüller</h4>
+                <h2 class="display-6 fw-bold">12</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card p-4 text-center border-0 shadow-sm" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white;">
+                <div class="display-5 mb-2"><i class="bi bi-graph-up-arrow"></i></div>
+                <h4 class="fw-normal">Başarı Oranı</h4>
+                <h2 class="display-6 fw-bold">%84</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 p-4">
+                <h5 class="fw-bold mb-4 text-secondary"><i class="bi bi-bar-chart-line me-2"></i>Bölümlere Göre Dağılım</h5>
+                <div style="height: 350px;">
+                    <canvas id="studentDistChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4 h-100">
+                <h5 class="fw-bold mb-4 text-secondary"><i class="bi bi-lightning-charge me-2"></i>Hızlı İşlemler</h5>
+                <div class="d-grid gap-3">
+                    <a asp-controller="Student" asp-action="Add" class="btn btn-primary py-3">
+                        <i class="bi bi-person-plus me-2"></i>Yeni Öğrenci Ekle
+                    </a>
+                    <button class="btn btn-outline-dark py-3" onclick="Swal.fire('Bilgi', 'Raporlama servisi hazır.', 'info')">
+                        <i class="bi bi-file-earmark-pdf me-2"></i>PDF Rapor Al
+                    </button>
+                    <div class="alert alert-light border-0 mt-3">
+                        <small class="text-muted"><i class="bi bi-info-circle me-1"></i> Son güncelleme: Az önce</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            fetch('/Student/GetAll')
+            .then(res => res.json())
+            .then(data => {
+                
+                document.getElementById("studentCount").innerText = data.length;
+
+                
+                const departments = [...new Set(data.map(item => item.department))];
+                const counts = departments.map(d => data.filter(s => s.department === d).length);
+
+                
+                const ctx = document.getElementById('studentDistChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: departments.length > 0 ? departments : ['Kayıt Yok'],
+                        datasets: [{
+                            label: 'Öğrenci Sayısı',
+                            data: counts.length > 0 ? counts : [0],
+                            backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                            borderColor: '#4338ca',
+                            borderWidth: 1,
+                            borderRadius: 10,
+                            barThickness: 40
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: { drawBorder: false, color: '#f1f5f9' },
+                                ticks: { stepSize: 1 }
+                            },
+                            x: {
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+}

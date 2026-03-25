@@ -1,0 +1,92 @@
+﻿@{
+    ViewData["Title"] = "Öğrenci Paneli";
+}
+
+<h2>Öğrenci Yönetim Paneli</h2>
+
+
+<div class="card p-3 mb-3">
+    <h4>Yeni Öğrenci Ekle</h4>
+    <input id="name" class="form-control mb-2" placeholder="Ad Soyad" />
+    <input id="department" class="form-control mb-2" placeholder="Bölüm" />
+    <button onclick="addStudent()" class="btn btn-success">Ekle</button>
+</div>
+
+
+<div class="card p-3">
+    <h4>Öğrenci Listesi</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Ad Soyad</th>
+                <th>Bölüm</th>
+                <th>Durum</th>
+                <th>Performans</th>
+            </tr>
+        </thead>
+        <tbody id="studentTable"></tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        function loadStudents() {
+            fetch('/Student/GetAll')
+            .then(res => res.json())
+            .then(data => {
+                let table = "";
+                data.forEach(s => {
+                    table += `
+                        <tr>
+                            <td>${s.id}</td>
+                            <td>${s.fullName}</td>
+                            <td>${s.department}</td>
+                            <td>${s.isActive ? "Aktif" : "Pasif"}</td>
+                            <td>
+                                <button class="btn btn-info btn-sm" onclick="getPerformance(${s.id})">Gör</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                document.getElementById("studentTable").innerHTML = table;
+            });
+        }
+
+        function addStudent() {
+            const student = {
+                fullName: document.getElementById("name").value,
+                department: document.getElementById("department").value,
+                isActive: true
+            };
+
+            fetch('/Student/Add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(student)
+            })
+            .then(res => res.json())
+            .then(() => {
+                loadStudents();
+            });
+        }
+
+        function getPerformance(id) {
+            fetch(`/Student/GetPerformance?id=${id}`)
+            .then(res => {
+                if (!res.ok) throw "Yok";
+                return res.json();
+            })
+            .then(p => {
+                alert(
+                    "Ortalama: " + p.averageGrade +
+                    "\nDevam: " + p.attendancePercentage +
+                    "\nSeviye: " + p.successLevel
+                );
+            })
+            .catch(() => alert("Performans bulunamadı"));
+        }
+
+        loadStudents();
+    </script>
+}

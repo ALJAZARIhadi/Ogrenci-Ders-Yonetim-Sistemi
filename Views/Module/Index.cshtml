@@ -1,0 +1,112 @@
+﻿@{
+    ViewData["Title"] = "Eğitim Modülleri";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h2 class="fw-bold"><i class="bi bi-book-fill me-2 text-primary"></i>Eğitim Modülleri</h2>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4 p-4">
+        <h5 class="fw-bold mb-3">Yeni Modül Tanımla</h5>
+        <div class="row g-3">
+            <div class="col-md-3">
+                <input type="text" id="mCode" class="form-control" placeholder="Modül Kodu (Örn: YAZ101)">
+            </div>
+            <div class="col-md-3">
+                <input type="text" id="mName" class="form-control" placeholder="Modül Adı">
+            </div>
+            <div class="col-md-2">
+                <input type="number" id="mHour" class="form-control" placeholder="Süre (Saat)">
+            </div>
+            <div class="col-md-2">
+                <select id="mLevel" class="form-control">
+                    <option value="Başlangıç">Başlangıç</option>
+                    <option value="Orta">Orta</option>
+                    <option value="İleri">İleri</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button onclick="addModule()" class="btn btn-primary w-100">
+                    <i class="bi bi-plus-circle me-1"></i> Ekle
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="px-4">Kod</th>
+                        <th>Modül Adı</th>
+                        <th>Süre</th>
+                        <th>Seviye</th>
+                    </tr>
+                </thead>
+                <tbody id="moduleTable">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        
+        document.addEventListener("DOMContentLoaded", loadModules);
+
+        function loadModules() {
+            fetch('/Module/GetAll')
+                .then(res => res.json())
+                .then(data => {
+                    let html = "";
+                    data.forEach(m => {
+                        html += `
+                            <tr>
+                                <td class="px-4 fw-bold text-primary">${m.moduleCode}</td>
+                                <td>${m.moduleName}</td>
+                                <td>${m.durationHours} Saat</td>
+                                <td><span class="badge bg-info-subtle text-info">${m.level}</span></td>
+                            </tr>`;
+                    });
+                    document.getElementById("moduleTable").innerHTML = html || '<tr><td colspan="4" class="text-center py-4">Henüz modül eklenmemiş.</td></tr>';
+                });
+        }
+
+        function addModule() {
+            const moduleData = {
+                moduleCode: document.getElementById("mCode").value,
+                moduleName: document.getElementById("mName").value,
+                durationHours: parseInt(document.getElementById("mHour").value),
+                level: document.getElementById("mLevel").value
+            };
+
+            if(!moduleData.moduleCode || !moduleData.moduleName) {
+                Swal.fire('Hata', 'Lütfen boş alan bırakmayın', 'warning');
+                return;
+            }
+
+            fetch('/Module/Add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(moduleData)
+            })
+            .then(res => {
+                if (res.ok) {
+                    Swal.fire('Başarılı', 'Modül sisteme eklendi', 'success');
+                    loadModules(); 
+                  
+                    document.getElementById("mCode").value = "";
+                    document.getElementById("mName").value = "";
+                    document.getElementById("mHour").value = "";
+                } else {
+                    Swal.fire('Hata', 'Modül eklenemedi', 'error');
+                }
+            });
+        }
+    </script>
+}
